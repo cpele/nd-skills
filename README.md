@@ -11,7 +11,7 @@ disclose a diagnosis.
 > **About this fork.** This repository is a fork of
 > [jpoindexter/nd-skills](https://github.com/jpoindexter/nd-skills).
 > The fork adds user documentation: this README and the
-> [wiki](https://github.com/cpele/nd-skills/wiki). The skills, the
+> [documentation folder](docs/README.md). The skills, the
 > installer, and the checks are the upstream work. Credit for them goes
 > to the upstream author. Both projects use the MIT license.
 
@@ -133,8 +133,8 @@ step, mark the boundary, and start the new task clean.
 
 ## The 25 skills
 
-Each link opens the skill file. The wiki has a
-[reference page](https://github.com/cpele/nd-skills/wiki/Skill-Reference)
+Each link opens the skill file. The documentation folder has a
+[reference page](docs/skill-reference.md)
 with triggers and examples for every skill.
 
 **Entry point and routing**
@@ -225,8 +225,8 @@ git pull
 ./install.sh
 ```
 
-**Uninstall.** The pack has no uninstall script. The wiki page
-[Uninstall](https://github.com/cpele/nd-skills/wiki/Uninstall) gives the
+**Uninstall.** The pack has no uninstall script. The page
+[Uninstall](docs/uninstall.md) gives the
 steps, tested with the installer. In short:
 
 1. Delete the 25 skill folders from `~/.claude/skills/` and
@@ -242,7 +242,7 @@ steps, tested with the installer. In short:
   present in the skill files. It does not measure how the agent behaves.
 - Several skills count turns (8, 10, 5). A turn count is a weak signal.
   The README of the upstream repository explains what a host program
-  would need to supply for better signals. The wiki has a page for host
+  would need to supply for better signals. The documentation folder has a page for host
   developers.
 - The "Science basis" sections in the skill files are the upstream
   author's own summaries. This fork has not checked them. Treat them as
@@ -252,7 +252,7 @@ steps, tested with the installer. In short:
 
 ## Documentation
 
-The [wiki](https://github.com/cpele/nd-skills/wiki) holds the longer
+The [`docs/` folder](docs/README.md) holds the longer
 material:
 
 - installation details, update, and uninstall;
@@ -266,8 +266,7 @@ material:
 
 ## Get help
 
-- Read the [Troubleshooting](https://github.com/cpele/nd-skills/wiki/Troubleshooting)
-  wiki page first.
+- Read the [Troubleshooting](docs/troubleshooting.md) page first.
 - Open an issue in this repository for a problem with the
   documentation or with the fork.
 - For a problem in a skill or in the installer, check the
@@ -283,7 +282,8 @@ python3 scripts/check_behavior_regressions.py
 bash -n install.sh
 ```
 
-The wiki page "Writing a New Skill" describes the skill file format.
+The page [Writing a New Skill](docs/writing-a-new-skill.md) describes
+the skill file format.
 
 ## Maintainers, license, and sources
 
