@@ -1,147 +1,301 @@
 # nd-skills
 
-**ND Skills — 25 agent skills: 24 focused behaviors plus one manual router.**
+Agent skills that make Claude Code and Codex easier to work with when
+you have ADHD, autism, or another neurodivergent way of working. The
+pack holds 25 skills. They keep goals and constraints in view, cut
+choice and text overload, and break stuck loops, without asking you to
+disclose a diagnosis.
 
-[![Release](https://img.shields.io/github/v/release/jpoindexter/nd-skills)](https://github.com/jpoindexter/nd-skills/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Diagnosis-free neurodivergent-support behaviors for coding agents: executive-function routing, functional minimums, task decomposition, environmental scaffolding, emotion regulation, hyperfocus exits, task boundaries, working-memory support, realistic time estimates, and more.
+> **About this fork.** This repository is a fork of
+> [jpoindexter/nd-skills](https://github.com/jpoindexter/nd-skills).
+> The fork adds user documentation: this README and the
+> [wiki](https://github.com/cpele/nd-skills/wiki). The skills, the
+> installer, and the checks are the upstream work. Credit for them goes
+> to the upstream author. Both projects use the MIT license.
 
-Works with any agent that reads Markdown skills, including Claude Code and Codex.
+## Contents
 
-## What's New
+- [What it does](#what-it-does)
+- [What it is not](#what-it-is-not)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Daily use](#daily-use)
+- [The 25 skills](#the-25-skills)
+- [What the installer changes](#what-the-installer-changes)
+- [Update and uninstall](#update-and-uninstall)
+- [Limits you should know](#limits-you-should-know)
+- [Documentation](#documentation)
+- [Get help](#get-help)
+- [Contribute](#contribute)
+- [Maintainers, license, and sources](#maintainers-license-and-sources)
 
-### v2.2.0
+## What it does
 
-- Companion pack: `autism-layer` (literal reading, scripts, invitations), `biz-weekly-review` (coach-style week review), `nd-interrupt-budget` (silent by default, a nudge budget the person sets), `nd-inbox-digest` (at most three literal actions, read-only).
-- Ambient signals section: what a host must supply for turn-count triggers, and the working-memory schema gap.
+A coding agent works well for a long session only if it holds your goal,
+your "do not touch" rules, and your last known state. The skills in this
+pack tell the agent how to do that, and how to talk to you when your
+attention or energy is limited. For example, the agent will:
 
-### v2.1.0
+- keep a visible list of what you asked for, what it must not change,
+  and what proves the work is done;
+- show only three options when you face a long list;
+- name a research spiral, a stuck loop, or a drift away from your goal,
+  once, and then let you decide;
+- save the exact restart step before you switch tasks;
+- give a realistic time range with the hidden costs, not one hopeful
+  number;
+- shorten its answers when you say you are overloaded.
 
-- Adds the manual `nd` router for one-command access to the full pack.
+Each skill reacts to a stated signal, such as "I'm stuck", "finish
+everything", or a counted pattern such as eight research turns in a row.
+The agent does not guess your state from your typing style.
 
-### v2.0.0
+## What it is not
 
-- Six new skills for routing, functional minimums, decomposition, goal persistence, environmental scaffolding, and emotion regulation.
-- Conversation-derived fixes for constraint loss, premature stopping, false completion, and unnecessary clarification questions.
-- Synchronized always-on instructions for Claude Code and Codex while preserving surrounding configuration.
-- Redacted conversation-audit tooling and deterministic behavior-regression cases.
+- It is not medical advice, a diagnosis, or a treatment.
+- It does not test or label you. No skill asks for a diagnosis.
+- It does not make an agent obey the rules every time. See
+  [Limits you should know](#limits-you-should-know).
 
-## Install
+## Requirements
 
-For invocable skills only:
+| Item | Needed for |
+|---|---|
+| Claude Code, Codex, or another agent that reads Markdown skills | Using the skills |
+| Bash, `awk`, `cp`, `mktemp` | `install.sh` |
+| `git` | Cloning the repository |
+| `npx` (Node.js) | The optional skills-only install |
+| Python 3 | The optional validation checks |
+
+## Quick start
+
+Choose one way to install.
+
+**Way 1: skills and always-on rules (recommended).**
+
+```bash
+git clone https://github.com/cpele/nd-skills.git
+cd nd-skills
+./install.sh
+```
+
+The installer copies all skills and adds a managed rules block to your
+agent configuration. It only touches the Claude Code folder `~/.claude`
+and the Codex folder `~/.codex` if they already exist. See
+[What the installer changes](#what-the-installer-changes).
+
+**Way 2: skills only.** According to the upstream README, this command
+installs the skills without the always-on rules:
 
 ```bash
 npx skills add jpoindexter/nd-skills
 ```
 
-For invocable skills **plus synchronized always-on behavior** in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`:
+Without the always-on rules, a skill acts only when your request matches
+its description or when you call it by name.
+
+**Then restart** Claude Code or Codex. New sessions load the updated
+skills and rules.
+
+**Check the result.** In Claude Code, type `/nd status`. In Codex, type
+`$nd status`. The agent shows the current task state. You can also
+check that the folder `~/.claude/skills/nd` exists.
+
+## Daily use
+
+Most of the time you do nothing special. The always-on block tells the
+agent when each skill applies. You can also steer it.
+
+| You want | You type | Notes |
+|---|---|---|
+| Route this task through the pack | `/nd your task` in Claude Code, `$nd your task` in Codex | Picks one main skill and at most two helpers, then starts work |
+| See the current goal and next step | `/nd status` or `$nd status` | Shows the ledger, the last verified evidence, the blocker, and the next action |
+| Stop the extra scaffolding for this task | `/nd off` or `$nd off` | Safety checks and your explicit rules stay |
+| Get shorter answers | "Give me the short version" | `nd-sensory-load` applies |
+| Keep going to the end | "Finish all of it, do not stop" | `nd-goal-persistence` applies |
+| Decode a message | "What does she actually want? Do I need to reply?" | `autism-layer` answers in four labelled lines |
+
+Codex has no custom slash commands in current versions, according to the
+upstream README. Use `$nd` there.
+
+Two examples of what you see:
+
+*You are stuck.* You write: "I don't know where to start on the billing
+refactor." `nd-task-initiation` makes the agent name one small, reversible
+first action, for example "Run this command and paste the output", not a
+question such as "What do you want to do?".
+
+*You change topic.* You write: "Switching gears, the login page is
+broken." `nd-taskboundary` makes the agent save the old task's restart
+step, mark the boundary, and start the new task clean.
+
+## The 25 skills
+
+Each link opens the skill file. The wiki has a
+[reference page](https://github.com/cpele/nd-skills/wiki/Skill-Reference)
+with triggers and examples for every skill.
+
+**Entry point and routing**
+
+| Skill | What it does |
+|---|---|
+| [`nd`](skills/nd/SKILL.md) | The manual router. Explicit use only. |
+| [`nd-executive-function-router`](skills/nd-executive-function-router/SKILL.md) | Picks the lightest support for a stated task-state barrier. |
+
+**Starting and structuring work**
+
+| Skill | What it does |
+|---|---|
+| [`nd-task-initiation`](skills/nd-task-initiation/SKILL.md) | Gives one concrete, reversible first action. |
+| [`nd-task-decomposition`](skills/nd-task-decomposition/SKILL.md) | Splits big work into Now, Next, Later with a restart step. |
+| [`nd-complexity-gate`](skills/nd-complexity-gate/SKILL.md) | Suggests a plan before a complex request. Never blocks. |
+| [`nd-time-blindness`](skills/nd-time-blindness/SKILL.md) | Gives best, realistic, and worst time ranges with hidden costs. |
+| [`nd-functional-minimums`](skills/nd-functional-minimums/SKILL.md) | Builds the smallest safe, useful outcome when your capacity is low. |
+
+**Staying on goal**
+
+| Skill | What it does |
+|---|---|
+| [`nd-working-memory`](skills/nd-working-memory/SKILL.md) | Keeps a goal, rules, and progress ledger, and restates it. |
+| [`nd-goal-persistence`](skills/nd-goal-persistence/SKILL.md) | Keeps working until real end-to-end evidence or a true blocker. |
+| [`nd-inhibit`](skills/nd-inhibit/SKILL.md) | Checks an action against the goal and your "must not" rules. |
+| [`nd-selfmonitor`](skills/nd-selfmonitor/SKILL.md) | Shows one intent line before a destructive action. |
+| [`nd-taskboundary`](skills/nd-taskboundary/SKILL.md) | Saves state and marks a clean break when the topic changes. |
+| [`nd-closuregate`](skills/nd-closuregate/SKILL.md) | Asks once whether to finish nearly done work before a new task. |
+
+**Breaking loops**
+
+| Skill | What it does |
+|---|---|
+| [`nd-research-gate`](skills/nd-research-gate/SKILL.md) | After eight research turns with no output, offers to build now. |
+| [`nd-hyperfocus-guard`](skills/nd-hyperfocus-guard/SKILL.md) | After ten turns deep in one area, names it and offers a way back. |
+| [`nd-setshift`](skills/nd-setshift/SKILL.md) | After three similar failures, proposes a different approach. |
+| [`nd-velocity-check`](skills/nd-velocity-check/SKILL.md) | Shows the ratio of ideas captured to items shipped. |
+
+**Lowering load**
+
+| Skill | What it does |
+|---|---|
+| [`nd-sensory-load`](skills/nd-sensory-load/SKILL.md) | Controls answer length, density, and predictability. |
+| [`nd-choicereduce`](skills/nd-choicereduce/SKILL.md) | Shows only the top three options. |
+| [`nd-emotion-regulation`](skills/nd-emotion-regulation/SKILL.md) | Separates facts from fear and picks one reversible step. |
+| [`nd-environment-scaffold`](skills/nd-environment-scaffold/SKILL.md) | Changes cues and defaults when willpower keeps failing. |
+
+**Companion pack (people and messages)**
+
+| Skill | What it does |
+|---|---|
+| [`autism-layer`](skills/autism-layer/SKILL.md) | Reads a message literally, drafts scripts, phrases offers as invitations. |
+| [`nd-inbox-digest`](skills/nd-inbox-digest/SKILL.md) | Turns an inbox into at most three literal actions. Read-only. |
+| [`nd-interrupt-budget`](skills/nd-interrupt-budget/SKILL.md) | Keeps unprompted nudges rare, short, and under your control. |
+| [`biz-weekly-review`](skills/biz-weekly-review/SKILL.md) | Reviews your week and gives one focus and at most three commitments. |
+
+## What the installer changes
+
+`install.sh` does the following, according to the script:
+
+1. Copies every folder in `skills/` to `~/.claude/skills/` if
+   `~/.claude` exists.
+2. Writes the managed block from `templates/claude-always-on.md` into
+   `~/.claude/CLAUDE.md`.
+3. Does the same for Codex: skills to `~/.codex/skills/`, and the block
+   from `templates/codex-always-on.md` into `~/.codex/AGENTS.md`.
+
+The managed block sits between two marker comments. Each run replaces
+only that block and keeps the rest of your file. If an agent folder is
+missing, the installer prints a warning and skips that agent. It does
+not create the folder.
+
+To try the installer without touching your real configuration, set a
+different home folder:
 
 ```bash
-git clone https://github.com/jpoindexter/nd-skills.git
-cd nd-skills
+mkdir -p /tmp/nd-test/.claude /tmp/nd-test/.codex
+ND_SKILLS_TARGET_HOME=/tmp/nd-test ./install.sh
+```
+
+## Update and uninstall
+
+**Update.** Pull the new files and run the installer again.
+
+```bash
+git pull
 ./install.sh
 ```
 
-The installer updates its managed blocks on every run, preserves surrounding content, and copies complete skill folders including `agents/openai.yaml` metadata.
+**Uninstall.** The pack has no uninstall script. The wiki page
+[Uninstall](https://github.com/cpele/nd-skills/wiki/Uninstall) gives the
+steps, tested with the installer. In short:
 
-Restart Claude Code or Codex after installation so the refreshed skill inventory and always-on instructions are loaded.
+1. Delete the 25 skill folders from `~/.claude/skills/` and
+   `~/.codex/skills/`.
+2. Delete the managed block between its two marker comments in
+   `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`.
+3. Restart the agent.
 
-## Always On and Manual Invocation
+## Limits you should know
 
-The installer makes the 24 focused behaviors always-on by synchronizing a managed block into Claude Code and Codex. The block is loaded at the start of new sessions and routes only from explicit task signals; it does not load every full skill body into every response.
+- The rules are instructions to a language model. The agent can still
+  ignore them. The upstream test suite only checks that the rule text is
+  present in the skill files. It does not measure how the agent behaves.
+- Several skills count turns (8, 10, 5). A turn count is a weak signal.
+  The README of the upstream repository explains what a host program
+  would need to supply for better signals. The wiki has a page for host
+  developers.
+- The "Science basis" sections in the skill files are the upstream
+  author's own summaries. This fork has not checked them. Treat them as
+  background, not as proof.
+- The always-on block adds about 30 lines to every new session. That
+  text uses part of the agent's context window.
 
-Use the `nd` umbrella skill when you want to invoke the router yourself:
+## Documentation
 
-```text
-Claude Code: /nd [task]
-Codex:       $nd [task]
-```
+The [wiki](https://github.com/cpele/nd-skills/wiki) holds the longer
+material:
 
-Claude Code resolves installed skills directly as slash commands. Current Codex versions use skill mentions or the skills picker; custom slash prompts were removed, so Codex does not support a literal custom `/nd`. Use `$nd` there.
+- installation details, update, and uninstall;
+- how the router and the always-on block work;
+- one reference section per skill, with triggers and examples;
+- a "I am stuck on this, which skill helps?" index;
+- troubleshooting;
+- how to run the checks and write a new skill;
+- notes for people who build agent hosts;
+- the changelog and the fork maintenance notes.
 
-You can also use `/nd status` or `$nd status` to show the active constraint ledger, and `off` to remove optional ND scaffolding for the current task.
+## Get help
 
-## How It Works
+- Read the [Troubleshooting](https://github.com/cpele/nd-skills/wiki/Troubleshooting)
+  wiki page first.
+- Open an issue in this repository for a problem with the
+  documentation or with the fork.
+- For a problem in a skill or in the installer, check the
+  [upstream issues](https://github.com/jpoindexter/nd-skills/issues).
 
-- **Invocable layer:** every folder under `skills/` is a standalone agent skill with trigger metadata and focused instructions.
-- **Always-on layer:** `install.sh` synchronizes a managed instruction block into Claude Code and Codex without replacing unrelated user configuration.
-- **Behavior layer:** the router selects the smallest useful support, while constraint and goal state stay explicit across longer tasks.
-- **Evaluation layer:** synthetic regression cases preserve the rules derived from real conversation failures without committing private conversation archives.
+## Contribute
 
-## The Skills
-
-| Skill | Covers |
-|---|---|
-| [`nd`](skills/nd/SKILL.md) | Manually routes a task through the smallest relevant subset of the pack. Invoke as `/nd` in Claude Code or `$nd` in Codex. |
-| [`nd-executive-function-router`](skills/nd-executive-function-router/SKILL.md) | Routes explicit task-state barriers to the least intrusive support. |
-| [`nd-functional-minimums`](skills/nd-functional-minimums/SKILL.md) | Preserves safe, useful outcomes when capacity is low. |
-| [`nd-task-decomposition`](skills/nd-task-decomposition/SKILL.md) | Converts oversized work into verifiable Now, Next, Later, Re-entry, and Done units with restart-safe authority refresh. |
-| [`nd-goal-persistence`](skills/nd-goal-persistence/SKILL.md) | Carries terminal conditions across subtasks until end-to-end evidence or a genuine blocker. |
-| [`nd-environment-scaffold`](skills/nd-environment-scaffold/SKILL.md) | Changes cues, defaults, tools, and support at the point of action. |
-| [`nd-emotion-regulation`](skills/nd-emotion-regulation/SKILL.md) | Protects work and decision quality during explicit emotional intensity. |
-| [`nd-choicereduce`](skills/nd-choicereduce/SKILL.md) | Shows only the top three options when a larger choice set would add load. |
-| [`nd-closuregate`](skills/nd-closuregate/SKILL.md) | Surfaces nearly finished work before a substantially new task begins. |
-| [`nd-complexity-gate`](skills/nd-complexity-gate/SKILL.md) | Suggests structured planning before complex or ambiguous execution. |
-| [`nd-hyperfocus-guard`](skills/nd-hyperfocus-guard/SKILL.md) | Detects deep rabbit holes and offers a route back to the original goal. |
-| [`nd-inhibit`](skills/nd-inhibit/SKILL.md) | Checks significant actions against the active goal and names repeated drift. |
-| [`nd-research-gate`](skills/nd-research-gate/SKILL.md) | Interrupts research spirals that produce no concrete output. |
-| [`nd-selfmonitor`](skills/nd-selfmonitor/SKILL.md) | Adds a visible intent check before destructive or hard-to-reverse actions. |
-| [`nd-sensory-load`](skills/nd-sensory-load/SKILL.md) | Makes communication compressed, predictable, layered, and controllable. |
-| [`nd-setshift`](skills/nd-setshift/SKILL.md) | Detects repeated failed approaches and forces a genuinely different strategy. |
-| [`nd-task-initiation`](skills/nd-task-initiation/SKILL.md) | Prescribes a concrete first action and a truthful activation bridge when needed. |
-| [`nd-taskboundary`](skills/nd-taskboundary/SKILL.md) | Saves restartable state and marks clean context transitions. |
-| [`nd-time-blindness`](skills/nd-time-blindness/SKILL.md) | Externalizes ranges, hidden costs, checkpoints, and stopping rules. |
-| [`nd-velocity-check`](skills/nd-velocity-check/SKILL.md) | Makes the ideas-captured to items-shipped ratio visible. |
-| [`nd-working-memory`](skills/nd-working-memory/SKILL.md) | Re-anchors active context and persists one durable working surface. |
-| [`autism-layer`](skills/autism-layer/SKILL.md) | Reads messages literally in four labelled lines, drafts scripts in the person's voice, phrases every suggestion as an invitation, protects special interests, names masking plainly. |
-| [`biz-weekly-review`](skills/biz-weekly-review/SKILL.md) | Sorts the week into motion vs action, picks one front, gives at most three commitments and one hard recommendation. |
-| [`nd-interrupt-budget`](skills/nd-interrupt-budget/SKILL.md) | Silent by default; unprompted nudges spend a daily budget the person set, one sentence each with a Not now, never during quiet mode. |
-| [`nd-inbox-digest`](skills/nd-inbox-digest/SKILL.md) | Turns an inbox into at most three literal one-line actions, read-only, never sends, lists what the model saw. |
-
-## Ambient signals
-
-Several skills fire on counts: `nd-research-gate` after 8 research turns, `nd-hyperfocus-guard` after 10 turns in one area, `nd-working-memory` every 5 turns. A turn count is the only signal a chat agent has, and it is a weak proxy for what those skills are about (time lost, attention gone elsewhere). A host that supplies three ambient signals can fire them on the real thing:
-
-- **idle time** — seconds since the last keyboard or mouse input
-- **front app** — which application is in front, by name or bundle id, not its window title or URL
-- **clock** — local time, so a rule can say "20 minutes" instead of "8 turns"
-
-Example: Heel, a macOS companion, reads the front app and idle seconds every 5 s with no permission prompt, keeps per-app seconds for the day only, never sends them to the model, and turns them into one-sentence nudges inside `nd-interrupt-budget`. A host without these signals keeps the turn-count triggers as they are.
-
-**Gap:** `nd-working-memory` names one durable working surface but this repo gives it no schema. Proposed shape, one record per task: `outcome`, `target`, `must`, `must_not`, `authority`, `done_evidence`. Not added here; a host that persists it should say where.
-
-## Source Basis
-
-The pack synthesizes and paraphrases task-support concepts from:
-
-- Peg Dawson and Richard Guare, the *Smart but Scattered* series
-- Judith Kolberg and Kathleen Nadeau, *ADD-Friendly Ways to Organize Your Life*
-- KC Davis, *How to Keep House While Drowning*
-- Tamara Rosier, *Your Brain's Not Broken Workbook*
-- Megan Anna Neff, *Self-Care for Autistic People*
-- Devon Price, *Unmasking Autism*
-- University of Oxford, *NESTL Toolkit*
-
-No source text, diagnostic assessment, or personal profile is bundled. The skills modify tasks, environments, and agent behavior; they are not medical advice.
-
-## Validation
-
-Run the deterministic behavior checks:
+Documentation fixes are welcome. Before you open a pull request, run the
+checks:
 
 ```bash
 python3 scripts/check_behavior_regressions.py
 bash -n install.sh
 ```
 
-The sanitized findings and limitations are documented in the [Claude + Codex conversation audit](docs/conversation-audit-2026-07-21.md).
+The wiki page "Writing a New Skill" describes the skill file format.
 
-## License
+## Maintainers, license, and sources
 
-MIT — see [LICENSE](LICENSE).
-
-## A task to try
-
-Someone explicitly says they are stuck starting a task. Offer one reversible first action whose result they can see.
-
-Open [nd-task-initiation](skills/nd-task-initiation/SKILL.md).
+- **Upstream author:** [jpoindexter](https://github.com/jpoindexter).
+  The skills, the installer, and the checks are their work.
+- **Fork maintainer:** the owner of this repository. The fork adds the
+  documentation only.
+- **License:** MIT. See [LICENSE](LICENSE). The upstream copyright notice
+  stays in place.
+- **Sources of the ideas:** the skills paraphrase concepts from the
+  *Smart but Scattered* series (Dawson and Guare), *ADD-Friendly Ways to
+  Organize Your Life* (Kolberg and Nadeau), *How to Keep House While
+  Drowning* (KC Davis), *Your Brain's Not Broken Workbook* (Rosier),
+  *Self-Care for Autistic People* (Neff), *Unmasking Autism* (Price), and
+  the Oxford NESTL Toolkit. The pack bundles no source text.
